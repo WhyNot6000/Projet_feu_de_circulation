@@ -24,6 +24,10 @@ BOUTON VoitureSUD(3);
 BOUTON VoitureEST(2);
 BOUTON VoitureNORD(1);
 BOUTON VoitureOUEST(0);
+
+BOUTON MoniteurConflit(35);
+BOUTON ContactUrgence(36);
+
 LED LedPietonSUD(17);
 LED LedPietonEST(16);
 LED LedPietonNORD(15);
@@ -57,7 +61,7 @@ void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
     }
 }
 
-void setSudNord(SignalState state) {
+void setSudNord(SignalState state) { // Sud et Nord sont connectées
     setSignal(RougeSUD_NORD, JauneSUD_NORD, VertSUD_NORD, state);
 }
 
@@ -91,8 +95,78 @@ void vtaskTrafficCycle(void*) {
     }
 }
 
-void setup() {
-    xTaskCreate(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, nullptr);
+void vtaskAllGreen(void*){
+    while(1){
+        //if(){
+            //xTaskNotifyGive(MoniteurConflit);
+            //}
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+
 }
 
-void loop() {}
+void vtaskRedmode(void*){ // Tache de reset
+    while(1){
+        // Attendre une notification et compteur remis à 0
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        for(;;){
+            setEstOuest(SignalState::Red);
+            setSudNord(SignalState::Red);
+            vTaskDelay(pdMS_TO_TICKS(250));
+            //red.eteindre();
+            vTaskDelay(pdMS_TO_TICKS(250));
+        }
+    }
+
+}
+
+void vtaskEmegencyStop(void*){
+    while(1){
+        
+        //if(ContactUrgence == HIGH){
+            //red.eteindre();
+            //yellow.eteindre();
+            //green.eteindre();
+        //}
+
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}
+
+//Fonction supplémentaires
+// Repartir les dans dans les deux coeurs du micro
+
+void vtaskEmergencyCar(void*){
+    while(1){
+        //if(){
+            setEstOuest(SignalState::Red);
+            setSudNord(SignalState::Red);
+        //}
+
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}
+
+
+// Idée supplémentaires
+// Wizard : Faire une minutrie pour indiquer au piéton le temps qui reste
+// WhyNot : Faire un panneau d'avertissement
+
+void setup() {
+    // L'initialisation du port serial
+    Serial.begin(115200);
+    delay(1000);
+
+    // L'initialisation des composantes
+
+    
+    // Création des tâches
+    xTaskCreate(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, nullptr);
+    xTaskCreate(vtaskAllGreen, "ToutVert", 2048, nullptr, 1, nullptr);
+    xTaskCreate(vtaskRedmode, "Reset", 2048, nullptr, 1, nullptr);
+    xTaskCreate(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 1, nullptr);
+}
+
+void loop() {
+
+}
