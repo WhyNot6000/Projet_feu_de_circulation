@@ -18,7 +18,7 @@ boutons.forEach(boutonSelectionner=>{
     
         //Creation de la donnee a envoyr sous forme d'objet
         const id=boutonSelectionner.id;
-        if(id==="allumer"){
+        if(id==="Vert"){
             FlecheEST_State=!FlecheEST_State
             data={led:FlecheEST_State};
         }else{
@@ -27,7 +27,7 @@ boutons.forEach(boutonSelectionner=>{
         }
 
         //Envoi de la requete POST
-        let url=id=="allumer"?"/led-control":"/led2-control"
+        let url=id=="Vert"?"/ledEst-control":"/ledOuest-control"
 
         console.log("url" ,url,id)
         
