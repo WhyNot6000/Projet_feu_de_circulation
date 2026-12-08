@@ -20,10 +20,10 @@ boutons.forEach(boutonSelectionner=>{
         const id=boutonSelectionner.id;
         if(id==="Vert"){
             FlecheEST_State=!FlecheEST_State
-            data={led:FlecheEST_State};
+            data={ledEST:FlecheEST_State};
         }else{
             FlecheOUEST_State=!FlecheOUEST_State
-            data={led2:FlecheOUEST_State};
+            data={ledOUEST:FlecheOUEST_State};
         }
 
         //Envoi de la requete POST
