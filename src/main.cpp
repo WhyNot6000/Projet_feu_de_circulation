@@ -252,8 +252,8 @@ void setEstOuest(SignalState state) {
 }
 
 void vtaskTrafficCycle(void*) {
-    FlecheEST.eteindre();
-    FlecheOUEST.eteindre();
+    ledEST.eteindre();
+    ledOUEST.eteindre();
     setSudNord(SignalState::Red);
     setEstOuest(SignalState::Red);
 
