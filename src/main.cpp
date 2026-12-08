@@ -12,6 +12,14 @@ constexpr uint32_t SUD_NORD_GREEN_SECONDS = 15;
 constexpr uint32_t EST_OUEST_GREEN_SECONDS = 15;
 constexpr uint32_t YELLOW_SECONDS = 3;
 
+constexpr uint32_t PEDESTRIAN_WALK_MS = 10000;
+
+// Notification bitmask for pedestrian requests
+constexpr uint32_t PED_SUD_NORD  = (1UL << 0);
+constexpr uint32_t PED_EST_OUEST = (1UL << 1);
+
+TaskHandle_t trafficCycleTaskHandle = nullptr;
+
 LED RougeEST(4);
 LED JauneEST(5);
 LED VertEST(6);
@@ -27,13 +35,6 @@ BOUTON VoitureSUD(38);
 BOUTON VoitureEST(37);
 BOUTON VoitureNORD(36);
 BOUTON VoitureOUEST(35);
-
-//Led pour les fleches
-const int Pin_FlecheEST = 7;   
-const int Pin_FlecheOUEST = 19;
-
-LED ledEST(Pin_FlecheEST);
-LED ledOUEST(Pin_FlecheOUEST);
 
 BOUTON PietonSUD(42);
 BOUTON PietonEST(41);
@@ -54,6 +55,13 @@ LED LedPietonOUEST(16);
 LED RougeOUEST(47);
 LED JauneOUEST(21);
 LED VertOUEST(20);
+
+//Led pour les fleches
+const int Pin_FlecheEST = 7;   
+const int Pin_FlecheOUEST = 19;
+
+LED ledEST(Pin_FlecheEST);
+LED ledOUEST(Pin_FlecheOUEST);
 
 bool FlecheEST_State = false;
 bool FlecheOUEST_State = false;
@@ -113,7 +121,7 @@ void handleJS()
   file.close();
 }
 
-void handleLedState()
+void vtaskhandleLedState(void*)
 {
   //Creation du document JSON
   JsonDocument doc;
@@ -130,11 +138,7 @@ void handleLedState()
 
   //Chaine pour stocker le document JSON
   String data;
-
-  //
   serializeJson(doc,data);
-
-  //
   server.send(200, "application/json", data);
 }
 
@@ -303,7 +307,7 @@ void setup() {
         return;
     }
 
-  Serial.println("LittleFS monté avec succès.");
+    Serial.println("LittleFS monté avec succès.");
 
     // ===============================
     // Connexion au WiFi
@@ -337,7 +341,8 @@ void setup() {
     Serial.println("================================");
 
     // Création des tâches
-    xTaskCreatePinnedToCore(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskhandleLedState, "LedState", 2048, nullptr, 1, nullptr,0);
+    xTaskCreatePinnedToCore(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, &trafficCycleTaskHandle,1);
     xTaskCreatePinnedToCore(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr,1);
     xTaskCreatePinnedToCore(vtaskEmergencyCar, "EmergencyCar", 2048, nullptr, 1, nullptr,1);
     xTaskCreatePinnedToCore(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 1, nullptr,1);
