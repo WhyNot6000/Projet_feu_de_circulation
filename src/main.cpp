@@ -138,86 +138,6 @@ void handleLedState()
   server.send(200, "application/json", data);
 }
 
-void handleLedControl_EST()
-{
-  //Recevoire des données de la page web
-  JsonDocument doc;
-
-  //Verifier si la requete contient des donnees JSON
-  if(!server.hasArg("plain")){
-  }
-  
-  //Desserialiser les données JSON reçue
-  DeserializationError error = deserializeJson(doc, server.arg("plain"));
-  
-  //Si erreure de deserialisation, envoyer un message d'erreur
-  if(error){
-    server.send(400,"application/json","{\"error\":\"Aucune donnée JSON reçue\"}");
-    return;
-  }
-
-  //Mettre a jour l'état de la DEL
-  FlecheEST_State = doc["ledEST"];
-  //Modifier l'état physique de la DEL
-  if(FlecheEST_State){
-    ledEST.allumer();
-  }else{
-    ledEST.eteindre();
-  }
-
-  //Renvoyer une réponse à l'utilisateur (web)
-  JsonDocument response;
-  response["led"] = FlecheEST_State? "Vert":"Rouge";//:"Jaune"
-
-  //Serialization de la réponse JSON
-  String data;
-  serializeJson(response, data);
-
-  //Envoi de la réponse JSON
-  server.send(200,"application/json",data);
-
-}
-
-void handleLedControl_OUEST()
-{
-  //Recevoire des données de la page web
-  JsonDocument doc;
-
-  //Verifier si la requete contient des donnees JSON
-  if(!server.hasArg("plain")){
-  }
-  
-  //Desserialiser les données JSON reçue
-  DeserializationError error = deserializeJson(doc, server.arg("plain"));
-  
-  //Si erreure de deserialisation, envoyer un message d'erreur
-  if(error){
-    server.send(400,"application/json","{\"error\":\"Aucune donnée JSON reçue\"}");
-    return;
-  }
-
-  //Mettre a jour l'état de la DEL
-  FlecheOUEST_State = doc["ledOUEST"];
-  //Modifier l'état physique de la DEL
-  if(FlecheOUEST_State){
-    ledOUEST.allumer();
-  }else{
-    ledOUEST.eteindre();
-  }
-
-  //Renvoyer une réponse à l'utilisateur (web)
-  JsonDocument response;
-  response["ledOUEST"] = FlecheOUEST_State? "Vert":"Rouge";
-
-  //Serialization de la réponse JSON
-  String data;
-  serializeJson(response, data);
-
-  //Envoi de la réponse JSON
-  server.send(200,"application/json",data);
-
-}
-
 enum class SignalState {
     Red,
     Yellow,
@@ -409,11 +329,7 @@ void setup() {
     // ===============================
     server.on("/", handleRoot);
     server.on("/style.css", handleCSS);
-    server.on("/script.js", handleJS);
-
-    server.on("/ledEst-control", HTTP_POST, handleLedControl_EST);
-    server.on("/ledOuest-control", HTTP_POST, handleLedControl_OUEST);
-
+  
     // Démarrage du serveur
     server.begin();
 
