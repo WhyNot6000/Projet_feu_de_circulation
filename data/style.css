@@ -1,0 +1,39 @@
+h1{
+    color: rgb(45, 45, 125);
+}
+span{
+    font-size: 20px;
+    padding: 5px;
+    border-radius: 15px;
+}
+span, button{
+    color:white;
+}
+#allumer{
+    background-color: green;
+    border:2px solid green;
+}
+#eteindre{
+    border:2px solid red;
+}
+#eteindre,span{
+    background-color: red;
+}
+button{
+    border-radius: 5px;
+    width: 75px;
+    padding: 7px;
+    margin-left: 20px;
+    
+}
+main{
+    background-color:white;
+    max-width: 400px;
+    margin:0 auto;
+    padding: 20px;
+    text-align: center;
+    border-radius: 10px;
+}
+body{
+    background-color: rgb(45, 45, 125);
+}
