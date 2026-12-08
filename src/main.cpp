@@ -25,9 +25,6 @@ BOUTON VoitureEST(37);
 BOUTON VoitureNORD(36);
 BOUTON VoitureOUEST(35);
 
-//BOUTON MoniteurConflit(35);
-//BOUTON ContactUrgence(36);
-
 LED LedPietonSUD(0);
 LED LedPietonEST(45);
 LED LedPietonNORD(48);
@@ -132,29 +129,31 @@ void vtaskPieton(void*) {
     }
 }
 
-void vtaskAllGreen(void*){
+void vtaskEmergencyCar(void*){
     while(1){
         //if(){
-            //xTaskNotifyGive(MoniteurConflit);
-            //}
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
-
-}
-
-void vtaskRedmode(void*){ // Tache de reset
-    while(1){
-        // Attendre une notification et compteur remis à 0
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        for(;;){
             setEstOuest(SignalState::Red);
             setSudNord(SignalState::Red);
-            vTaskDelay(pdMS_TO_TICKS(250));
-            //red.eteindre();
-            vTaskDelay(pdMS_TO_TICKS(250));
-        }
-    }
+        //}
 
+        vTaskDelay(pdMS_TO_TICKS(500));
+        if (1 == PietonEST.LECTURE()) {
+            LedPietonEST.allumer();
+            vTaskDelay(pdMS_TO_TICKS(5000));
+            LedPietonEST.eteindre();
+        }
+        if (1 == PietonNORD.LECTURE()) {
+            LedPietonNORD.allumer();
+            vTaskDelay(pdMS_TO_TICKS(5000));
+            LedPietonNORD.eteindre();
+        }
+        if (1 == PietonOUEST.LECTURE()) {
+            LedPietonOUEST.allumer();
+            vTaskDelay(pdMS_TO_TICKS(5000));
+            LedPietonOUEST.eteindre();
+        }
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
 }
 
 void vtaskEmegencyStop(void*){
@@ -170,37 +169,22 @@ void vtaskEmegencyStop(void*){
     }
 }
 
-//Fonction supplémentaires
-// Repartir les dans dans les deux coeurs du micro
-
-void vtaskEmergencyCar(void*){
+void vtaskRedmode(void*){ // Tache de reset
     while(1){
-        //if(){
+        // Attendre une notification et compteur remis à 0
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        for(;;){
             setEstOuest(SignalState::Red);
             setSudNord(SignalState::Red);
-        //}
-
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
-}
-
-
-// Idée supplémentaires
-// Wizard : Faire une minutrie pour indiquer au piéton le temps qui reste
-// WhyNot : Faire un panneau d'avertissement
+            vTaskDelay(pdMS_TO_TICKS(250));
+            //red.eteindre();
+            vTaskDelay(pdMS_TO_TICKS(250));
 
 void setup() {
-    // L'initialisation du port serial
-    Serial.begin(115200);
-    delay(1000);
-
-    // L'initialisation des composantes
-
-    // Création des tâches
     xTaskCreate(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, nullptr);
     xTaskCreate(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr);
-    xTaskCreate(vtaskAllGreen, "ToutVert", 2048, nullptr, 1, nullptr);
     xTaskCreate(vtaskRedmode, "Reset", 2048, nullptr, 1, nullptr);
+    xTaskCreate(vtaskEmergencyCar, "EmergencyCar", 2048, nullptr, 1, nullptr);
     xTaskCreate(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 1, nullptr);
 }
 
