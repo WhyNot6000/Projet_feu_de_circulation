@@ -337,12 +337,12 @@ void setup() {
     Serial.println("================================");
 
     // Création des tâches
-    xTaskCreate(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, nullptr);
-    xTaskCreate(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr);
-    //xTaskCreate(vtaskAllGreen, "ToutVert", 2048, nullptr, 1, nullptr);
-    xTaskCreate(vtaskRedmode, "Reset", 2048, nullptr, 1, nullptr);
-    xTaskCreate(vtaskEmergencyCar, "EmergencyCar", 2048, nullptr, 1, nullptr);
-    xTaskCreate(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 1, nullptr);
+    xTaskCreatePinnedToCore(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskEmergencyCar, "EmergencyCar", 2048, nullptr, 1, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 1, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskRedmode, "Reset", 2048, nullptr, 1, nullptr,1);
+    //xTaskCreatePinnedToCore(vtaskAllGreen, "ToutVert", 2048, nullptr, 1, nullptr,1);
 }
 
 void loop() {
