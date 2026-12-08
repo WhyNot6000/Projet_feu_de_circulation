@@ -25,6 +25,9 @@ BOUTON VoitureEST(37);
 BOUTON VoitureNORD(36);
 BOUTON VoitureOUEST(35);
 
+//BOUTON MoniteurConflit(35);
+//BOUTON ContactUrgence(36);
+
 LED LedPietonSUD(0);
 LED LedPietonEST(45);
 LED LedPietonNORD(48);
@@ -179,8 +182,19 @@ void vtaskRedmode(void*){ // Tache de reset
             vTaskDelay(pdMS_TO_TICKS(250));
             //red.eteindre();
             vTaskDelay(pdMS_TO_TICKS(250));
+        }
+    }
+}
 
 void setup() {
+    // L'initialisation du port serial
+    Serial.begin(115200);
+    delay(1000);
+
+    // L'initialisation des composantes
+
+    
+    // Création des tâches
     xTaskCreate(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, nullptr);
     xTaskCreate(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr);
     xTaskCreate(vtaskRedmode, "Reset", 2048, nullptr, 1, nullptr);
@@ -188,4 +202,6 @@ void setup() {
     xTaskCreate(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 1, nullptr);
 }
 
-void loop() {}
+void loop() {
+    
+}
