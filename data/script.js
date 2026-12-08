@@ -10,8 +10,8 @@ const boutons = document.querySelectorAll("button");
 
 console.log("fait par nous", boutons);
 boutons.forEach(boutonSelectionner=>{
-    let led1State=false
-    let led2State=false
+    let FlecheEST_State=false
+    let FlecheOUEST_State=false
     let data={}
     //Cliquer sur le bouton
     boutonSelectionner.addEventListener("click",function(){
@@ -19,11 +19,11 @@ boutons.forEach(boutonSelectionner=>{
         //Creation de la donnee a envoyr sous forme d'objet
         const id=boutonSelectionner.id;
         if(id==="allumer"){
-            led1State=!led1State
-            data={led:led1State};
+            FlecheEST_State=!FlecheEST_State
+            data={led:FlecheEST_State};
         }else{
-            led2State=!led2State
-            data={led2:led2State};
+            FlecheOUEST_State=!FlecheOUEST_State
+            data={led2:FlecheOUEST_State};
         }
 
         //Envoi de la requete POST
@@ -42,10 +42,10 @@ boutons.forEach(boutonSelectionner=>{
         .then(data =>{
             //Recuperer l'élement html pour afficher le message de retour
             const span= document.querySelector("span")
-            span.textContent = data.led==="ON"? "La DEL est allumée" : "La DEL est éteinte"
+            span.textContent = data.led==="Vert"? "La DEL est verte" : "La DEL est rouge" //:"La DEL est jaune"
 
             //Couler de fond du span selon l'état de la DEL
-            span.style.backgroundColor=data.led==="ON"? "green": "red"
+            span.style.backgroundColor=data.led==="ON"? "green": "red" // : "yellow"
         })
     })
 
