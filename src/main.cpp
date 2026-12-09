@@ -66,6 +66,12 @@ LED ledOUEST(Pin_FlecheOUEST);
 bool FlecheEST_State = false;
 bool FlecheOUEST_State = false;
 
+//Bruit sonor pour le personne avec une mauvaise vue
+const int BUZZER_PIN = 17;
+
+//Création de l'objet
+Buzzer buzzer(BUZZER_PIN);
+
 // ===============================
 // Configuration WiFi
 // ===============================
@@ -215,23 +221,35 @@ void vtaskPieton(void*) {
     while (true) {
         if (1 == PietonSUD.LECTURE()) {
             LedPietonSUD.allumer();
+            buzzer.on();
+            vTaskDelay(pdMs_TO_TICKS(1000));
             vTaskDelay(pdMS_TO_TICKS(5000));
             LedPietonSUD.eteindre();
+            buzzer.off():
         }
         if (1 == PietonEST.LECTURE()) {
             LedPietonEST.allumer();
+            buzzer.on();
+            vTaskDelay(pdMs_TO_TICKS(1000));
             vTaskDelay(pdMS_TO_TICKS(5000));
             LedPietonEST.eteindre();
+            buzzer.off():
         }
         if (1 == PietonNORD.LECTURE()) {
             LedPietonNORD.allumer();
+            buzzer.on();
+            vTaskDelay(pdMs_TO_TICKS(1000));
             vTaskDelay(pdMS_TO_TICKS(5000));
             LedPietonNORD.eteindre();
+            buzzer.off():
         }
         if (1 == PietonOUEST.LECTURE()) {
             LedPietonOUEST.allumer();
+            buzzer.on();
+            vTaskDelay(pdMs_TO_TICKS(1000));
             vTaskDelay(pdMS_TO_TICKS(5000));
             LedPietonOUEST.eteindre();
+            buzzer.off():
         }
         vTaskDelay(pdMS_TO_TICKS(100));
     }
@@ -297,6 +315,9 @@ void setup() {
     delay(1000);
 
     // L'initialisation des composantes
+    buzzer.init();
+
+    buzzer.off():
 
     // ===============================
     // Initialisation de LittleFS
