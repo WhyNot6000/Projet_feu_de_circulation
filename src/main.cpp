@@ -72,6 +72,80 @@ bool ContactUrgence = false;
 bool EmergencyStop = false;
 
 // ===============================
+// Configuration WiFi : Hugo
+// ===============================
+const char* ssid = "TGE-IOT";
+const char* password = "iOTN3t$$";
+
+// Serveur Web sur le port 80
+WebServer server(80);
+
+// ===============================
+// Page principale : Hugo
+// ===============================
+
+//Coeur 0
+void handleRoot() {// Hugo
+  File file = LittleFS.open("/index.html", "r");
+
+  if (!file)
+  {
+    server.send(500, "text/plain", "Erreur : index.html introuvable");
+    return;
+  }
+
+  server.streamFile(file, "text/html");
+  file.close();
+}
+
+void handleCSS() {// Hugo
+  File file = LittleFS.open("/style.css", "r");
+
+  if (!file)
+  {
+    server.send(404, "text/plain", "Erreur : style.css introuvable");
+    return;
+  }
+
+  server.streamFile(file, "text/css");
+  file.close();
+}
+
+void handleJS() {// Hugo
+  File file = LittleFS.open("/script.js", "r");
+
+  if (!file)
+  {
+    server.send(404, "text/plain", "Erreur : script.js introuvable");
+    return;
+  }
+
+  server.streamFile(file, "text/javascript");
+  file.close();
+}
+
+//Etat des dels
+void vtaskhandleLedState(void*) {// Hugo
+  //Creation du document JSON
+  JsonDocument doc;
+
+  //Lire l'état de la DEL
+  FlecheEST_State = digitalRead(Pin_FlecheEST);
+
+  //Lire l'état de la DEL
+  FlecheOUEST_State = digitalRead(Pin_FlecheOUEST);
+  
+  //Information dans les documents
+  doc["ledEST"] = FlecheEST_State?"Vert":"Rouge";
+  doc["ledOUEST"] = FlecheOUEST_State?"Vert":"Rouge";
+
+  //Chaine pour stocker le document JSON
+  String data;
+  serializeJson(doc,data);
+  server.send(200, "application/json", data);
+}
+
+// ===============================
 // Système Circulation : Marek
 // ===============================
 
