@@ -257,26 +257,9 @@ void vtaskPieton(void*) {
 
 void vtaskEmergencyCar(void*){
     while(1){
-        //if(){
+        if(1 == ContactUrgence.LECTURE()){
             setEstOuest(SignalState::Red);
             setSudNord(SignalState::Red);
-        //}
-
-        vTaskDelay(pdMS_TO_TICKS(500));
-        if (1 == PietonEST.LECTURE()) {
-            LedPietonEST.allumer();
-            vTaskDelay(pdMS_TO_TICKS(5000));
-            LedPietonEST.eteindre();
-        }
-        if (1 == PietonNORD.LECTURE()) {
-            LedPietonNORD.allumer();
-            vTaskDelay(pdMS_TO_TICKS(5000));
-            LedPietonNORD.eteindre();
-        }
-        if (1 == PietonOUEST.LECTURE()) {
-            LedPietonOUEST.allumer();
-            vTaskDelay(pdMS_TO_TICKS(5000));
-            LedPietonOUEST.eteindre();
         }
         vTaskDelay(pdMS_TO_TICKS(100));
     }
@@ -295,6 +278,16 @@ void vtaskEmegencyStop(void*){
     }
 }
 
+void vtaskAllGreen(void*){
+    while(1){
+        if(1 == MoniteurConflit.LECTURE()){
+            xTaskNotifyGive(vtaskRedmode);
+            }
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+
+}
+
 void vtaskRedmode(void*){ // Tache de reset
     while(1){
         // Attendre une notification et compteur remis à 0
@@ -303,7 +296,8 @@ void vtaskRedmode(void*){ // Tache de reset
             setEstOuest(SignalState::Red);
             setSudNord(SignalState::Red);
             vTaskDelay(pdMS_TO_TICKS(250));
-            //red.eteindre();
+            setEstOuest(SignalState::Blink);
+            setSudNord(SignalState::Blink);
             vTaskDelay(pdMS_TO_TICKS(250));
         }
     }
