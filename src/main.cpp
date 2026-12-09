@@ -338,6 +338,48 @@ void setup() {
     // L'état de base des composants
     buzzer.off();
 
+    // ===============================
+    // Initialisation de LittleFS
+    // ===============================
+    if (!LittleFS.begin(true))
+    {
+        Serial.println("Erreur lors du montage de LittleFS !");
+        return;
+    }
+
+    Serial.println("LittleFS monté avec succès.");
+
+    // ===============================
+    // Connexion au WiFi
+    // ===============================
+    Serial.print("Connexion au WiFi : ");
+    Serial.println(ssid);
+
+    WiFi.begin(ssid, password);
+
+    while (WiFi.status() != WL_CONNECTED)
+    {
+    delay(500);
+    Serial.print(".");
+    }
+
+    Serial.println();
+    Serial.println("WiFi connecté !");
+    Serial.print("Adresse IP : ");
+    Serial.println(WiFi.localIP());
+
+    // ===============================
+    // Routes du serveur Web
+    // ===============================
+    server.on("/", handleRoot);
+    server.on("/style.css", handleCSS);
+
+    // Démarrage du serveur
+    server.begin();
+
+    Serial.println("Serveur Web démarré.");
+    Serial.println("================================");
+
     xTaskCreate(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, &trafficCycleTaskHandle);
     xTaskCreate(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr);
     xTaskCreatePinnedToCore(vtaskEmergencyCar, "EmergencyCar", 2048, nullptr, 2, nullptr,1);
