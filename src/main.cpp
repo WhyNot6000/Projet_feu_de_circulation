@@ -146,10 +146,12 @@ void vtaskhandleLedState(void*)
   server.send(200, "application/json", data);
 }
 
+//Coeur 1
 enum class SignalState {
     Red,
     Yellow,
-    Green
+    Green,
+    Blink
 };
 
 void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
@@ -167,6 +169,12 @@ void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
         case SignalState::Green:
             green.allumer();
             break;
+        case SignalState::Blink:
+            red.eteindre();
+            yellow.eteindre();
+            green.eteindre();
+            break;
+
     }
 }
 
