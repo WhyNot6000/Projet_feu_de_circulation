@@ -7,6 +7,7 @@
 #include <freertos/task.h>
 #include "LED/led.h"
 #include "Bouton/bouton.h"
+#include "buzzer/Buzzer.h"
 
 constexpr uint32_t SUD_NORD_GREEN_SECONDS = 15;
 constexpr uint32_t EST_OUEST_GREEN_SECONDS = 15;
