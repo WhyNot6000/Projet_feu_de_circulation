@@ -3,6 +3,7 @@
 #include <freertos/task.h>
 #include "LED/led.h"
 #include "Bouton/bouton.h"
+#include "bouton/boutonPullup.h"
 #include "Buzzer/buzzer.h"
 
 constexpr uint32_t SUD_NORD_GREEN_SECONDS = 15;
@@ -56,11 +57,20 @@ const int BUZZER_PIN = 17;
 Buzzer buzzer(BUZZER_PIN);
 
 //Bouton d'urgence : Hugo
-BOUTON MoniteurConflit(10);  //Blue
-BOUTON ContactUrgence(11);  //Blanc
-BOUTON EmergencyStop(12); //Vert
+BOUTONPullup GreenMode(12);  //Vert
+BOUTONPullup ContactUrgence(11);  //Blanc
+BOUTONPullup EmergencyStop(10); //Blue
 
+//Initialisation de bouton en état fermer : Hugo
+bool GreenMode = false;
+bool ContactUrgence = false;
+bool EmergencyStop = false;
 
+// ===============================
+// Système Circulation : Marek
+// ===============================
+
+//Coeur 1
 enum class SignalState {
     Red,
     Yellow,
@@ -82,6 +92,11 @@ void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
             break;
         case SignalState::Green:
             green.allumer();
+            break;
+        case SignalState::Blink:
+            red.eteindre();
+            yellow.eteindre();
+            green.eteindre();
             break;
     }
 }
@@ -211,21 +226,37 @@ void vtaskEmegencyStop(void*) {// Hugo
 }
 
 void vtaskAllGreen(void*){// Hugo
-    while(1){
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        if(1 == MoniteurConflit.LECTURE() && redModeTaskHandle != nullptr){
-            xTaskNotifyGive(redModeTaskHandle);
-            }
-        vTaskDelay(pdMS_TO_TICKS(500));
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    if(1 == GreenMode.appuye() && redModeTaskHandle != nullptr){
+        xTaskNotifyGive(redModeTaskHandle);
     }
-
+    vTaskDelay(pdMS_TO_TICKS(500));
 }
 
+void vtaskRedmode(void*){ // Hugo
+    // Attendre une notification et compteur remis à 0
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    for(int i = 0; i < 3; i++){
+        setEstOuest(SignalState::Red);
+        setSudNord(SignalState::Red);
+        vTaskDelay(pdMS_TO_TICKS(250));
+        setEstOuest(SignalState::Blink);
+        setSudNord(SignalState::Blink);
+        vTaskDelay(pdMS_TO_TICKS(250));
+    }
+    vTaskDelay(pdMS_TO_TICKS(250));
+    xTaskNotifyGive(trafficCycleTaskHandle);
+}
 
 void setup() {
     Serial.begin(115200);
     delay(1000);
     buzzer.init();
+    EmergencyStop.begin();
+    ContactUrgence.begin();
+    GreenMode.begin();
+
+    // L'état de base des composants
     buzzer.off();
 
     xTaskCreate(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, &trafficCycleTaskHandle);
@@ -236,4 +267,6 @@ void setup() {
     xTaskCreatePinnedToCore(vtaskRedmode, "ModeRouge", 2048, nullptr, 2, &redModeTaskHandle,1);
 }
 
-void loop() {}
+void loop() {
+    
+}
