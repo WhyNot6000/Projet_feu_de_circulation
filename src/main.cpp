@@ -9,18 +9,20 @@
 #include "Bouton/bouton.h"
 #include "buzzer/Buzzer.h"
 
+// Marek
 constexpr uint32_t SUD_NORD_GREEN_SECONDS = 15;
 constexpr uint32_t EST_OUEST_GREEN_SECONDS = 15;
 constexpr uint32_t YELLOW_SECONDS = 3;
-
 constexpr uint32_t PEDESTRIAN_WALK_MS = 10000;
 
-// Notification bitmask for pedestrian requests
+// Notification bitmask for pedestrian requests : Marek
 constexpr uint32_t PED_SUD_NORD  = (1UL << 0);
 constexpr uint32_t PED_EST_OUEST = (1UL << 1);
 
+//Handeler : Marek
 TaskHandle_t trafficCycleTaskHandle = nullptr;
 
+//Initialisation des boutons et des dels : Marek
 LED RougeEST(4);
 LED JauneEST(5);
 LED VertEST(6);
@@ -37,15 +39,8 @@ BOUTON VoitureEST(37);
 BOUTON VoitureNORD(36);
 BOUTON VoitureOUEST(35);
 
-BOUTON PietonSUD(42);
-BOUTON PietonEST(41);
-BOUTON PietonNORD(40);
-BOUTON PietonOUEST(39);
-BOUTON VoitureSUD(38);
-BOUTON VoitureEST(37);
-BOUTON VoitureNORD(36);
-BOUTON VoitureOUEST(35);
-
+LED ledEST(Pin_FlecheEST);
+LED ledOUEST(Pin_FlecheOUEST);
 LED LedPietonSUD(0);
 LED LedPietonEST(45);
 LED LedPietonNORD(48);
@@ -54,24 +49,26 @@ LED RougeOUEST(47);
 LED JauneOUEST(21);
 LED VertOUEST(20);
 
-//Led pour les fleches
+//Led pour les fleches : Hugo
 const int Pin_FlecheEST = 7;   
 const int Pin_FlecheOUEST = 19;
-
-LED ledEST(Pin_FlecheEST);
-LED ledOUEST(Pin_FlecheOUEST);
 
 bool FlecheEST_State = false;
 bool FlecheOUEST_State = false;
 
-//Bruit sonor pour le personne avec une mauvaise vue
+//Bruit sonor pour le personne avec une mauvaise vue : Hugo
 const int BUZZER_PIN = 17;
 
-//Création de l'objet
+//Création de l'objet : Hugo
 Buzzer buzzer(BUZZER_PIN);
 
+//Bouton d'urgence : Hugo
+BOUTON MoniteurConflit(10);  //Blue
+BOUTON ContactUrgence(11);  //Blanc
+BOUTON EmergencyStop(12); //Vert
+
 // ===============================
-// Configuration WiFi
+// Configuration WiFi : Hugo
 // ===============================
 const char* ssid = "TGE-IOT";
 const char* password = "iOTN3t$$";
@@ -80,10 +77,11 @@ const char* password = "iOTN3t$$";
 WebServer server(80);
 
 // ===============================
-// Page principale
+// Page principale : Hugo
 // ===============================
-void handleRoot()
-{
+
+//Coeur 0
+void handleRoot() {// Hugo
   File file = LittleFS.open("/index.html", "r");
 
   if (!file)
@@ -96,9 +94,7 @@ void handleRoot()
   file.close();
 }
 
-
-void handleCSS()
-{
+void handleCSS() {// Hugo
   File file = LittleFS.open("/style.css", "r");
 
   if (!file)
@@ -111,8 +107,7 @@ void handleCSS()
   file.close();
 }
 
-void handleJS()
-{
+void handleJS() {// Hugo
   File file = LittleFS.open("/script.js", "r");
 
   if (!file)
@@ -125,8 +120,8 @@ void handleJS()
   file.close();
 }
 
-void vtaskhandleLedState(void*)
-{
+//Etat des dels
+void vtaskhandleLedState(void*) {// Hugo
   //Creation du document JSON
   JsonDocument doc;
 
@@ -136,9 +131,9 @@ void vtaskhandleLedState(void*)
   //Lire l'état de la DEL
   FlecheOUEST_State = digitalRead(Pin_FlecheOUEST);
   
-  //
-  doc["ledEST"] = FlecheEST_State?"Vert":"Rouge";//"Jaune";
-  doc["ledOUEST"] = FlecheOUEST_State?"Vert":"Rouge";//:"Jaune";
+  //Information dans les documents
+  doc["ledEST"] = FlecheEST_State?"Vert":"Rouge";
+  doc["ledOUEST"] = FlecheOUEST_State?"Vert":"Rouge";
 
   //Chaine pour stocker le document JSON
   String data;
@@ -146,15 +141,19 @@ void vtaskhandleLedState(void*)
   server.send(200, "application/json", data);
 }
 
+// ===============================
+// Système Circulation : Marek
+// ===============================
+
 //Coeur 1
-enum class SignalState {
+enum class SignalState { // Marek
     Red,
     Yellow,
     Green,
     Blink
 };
 
-void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
+void setSignal(LED& red, LED& yellow, LED& green, SignalState state) { // Marek
     red.eteindre();
     yellow.eteindre();
     green.eteindre();
@@ -178,16 +177,16 @@ void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
     }
 }
 
-void setSudNord(SignalState state) {
+void setSudNord(SignalState state) { // Sud et Nord sont connectées : Marek
     setSignal(RougeSUD_NORD, JauneSUD_NORD, VertSUD_NORD, state);
 }
 
-void setEstOuest(SignalState state) {
+void setEstOuest(SignalState state) { // Marek
     setSignal(RougeEST, JauneEST, VertEST, state);
     setSignal(RougeOUEST, JauneOUEST, VertOUEST, state);
 }
 
-void vtaskTrafficCycle(void*) {
+void vtaskTrafficCycle(void*) {// Marek
     ledEST.eteindre();
     ledOUEST.eteindre();
     setSudNord(SignalState::Red);
@@ -223,7 +222,7 @@ void vtaskTrafficCycle(void*) {
     }
 }
 
-void vtaskPieton(void*) {
+void vtaskPieton(void*) {// Marek
     while (true) {
         if (1 == PietonSUD.LECTURE()) {
             LedPietonSUD.allumer();
@@ -261,7 +260,7 @@ void vtaskPieton(void*) {
     }
 }
 
-void vtaskEmergencyCar(void*){
+void vtaskEmergencyCar(void*){// Hugo
     while(1){
         if(1 == ContactUrgence.LECTURE()){
             setEstOuest(SignalState::Red);
@@ -271,20 +270,23 @@ void vtaskEmergencyCar(void*){
     }
 }
 
-void vtaskEmegencyStop(void*){
-    while(1){
-        
-        //if(ContactUrgence == HIGH){
-            //red.eteindre();
-            //yellow.eteindre();
-            //green.eteindre();
-        //}
-
+void vtaskEmegencyStop(void*) {// Hugo
+    while (1) {
+        if(1 == EmergencyStop.LECTURE()){
+            setEstOuest(SignalState::Blink);
+            setSudNord(SignalState::Blink);
+            LedPietonEST.eteindre();
+            LedPietonNORD.eteindre();
+            LedPietonOUEST.eteindre();
+            LedPietonSUD.eteindre();
+            //Fermer Led fleche
+            vTaskDelay(pdMS_TO_TICKS(5000));
+        }
         vTaskDelay(pdMS_TO_TICKS(500));
     }
 }
 
-void vtaskAllGreen(void*){
+void vtaskAllGreen(void*){// Hugo
     while(1){
         if(1 == MoniteurConflit.LECTURE()){
             xTaskNotifyGive(vtaskRedmode);
@@ -294,7 +296,7 @@ void vtaskAllGreen(void*){
 
 }
 
-void vtaskRedmode(void*){ // Tache de reset
+void vtaskRedmode(void*){ // Hugo
     while(1){
         // Attendre une notification et compteur remis à 0
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
@@ -365,10 +367,10 @@ void setup() {
     xTaskCreatePinnedToCore(vtaskhandleLedState, "LedState", 2048, nullptr, 1, nullptr,0);
     xTaskCreatePinnedToCore(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, &trafficCycleTaskHandle,1);
     xTaskCreatePinnedToCore(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr,1);
-    xTaskCreatePinnedToCore(vtaskEmergencyCar, "EmergencyCar", 2048, nullptr, 1, nullptr,1);
-    xTaskCreatePinnedToCore(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 1, nullptr,1);
-    xTaskCreatePinnedToCore(vtaskRedmode, "Reset", 2048, nullptr, 1, nullptr,1);
-    //xTaskCreatePinnedToCore(vtaskAllGreen, "ToutVert", 2048, nullptr, 1, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskEmergencyCar, "EmergencyCar", 2048, nullptr, 2, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 2, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskRedmode, "Reset", 2048, nullptr, 2, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskAllGreen, "ToutVert", 2048, nullptr, 2, nullptr,1);
 }
 
 void loop() {
