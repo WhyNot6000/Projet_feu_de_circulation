@@ -24,7 +24,6 @@ void vtaskRedmode(void*);
 LED RougeEST(4);
 LED JauneEST(5);
 LED VertEST(6);
-LED FlecheEST(7);
 LED RougeSUD_NORD(15);
 LED JauneSUD_NORD(1);
 LED VertSUD_NORD(2);
@@ -45,7 +44,13 @@ LED LedPietonOUEST(16);
 LED RougeOUEST(47);
 LED JauneOUEST(21);
 LED VertOUEST(20);
-LED FlecheOUEST(19);
+
+//Led pour les fleches : Hugo
+const int Pin_FlecheEST = 7;   
+const int Pin_FlecheOUEST = 19;
+
+LED FlecheEst(Pin_FlecheEST);
+LED FlecheOuest(Pin_FlecheEST);
 
 bool FlecheEST_State = false;
 bool FlecheOUEST_State = false;
