@@ -46,9 +46,6 @@ BOUTON VoitureEST(37);
 BOUTON VoitureNORD(36);
 BOUTON VoitureOUEST(35);
 
-//BOUTON MoniteurConflit(35);
-//BOUTON ContactUrgence(36);
-
 LED LedPietonSUD(0);
 LED LedPietonEST(45);
 LED LedPietonNORD(48);
