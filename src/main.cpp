@@ -1,10 +1,15 @@
 #include <Arduino.h>
+#include <WiFi.h>
+#include <ArduinoJson.h>
+#include <WebServer.h>
+#include <LittleFS.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include <esp_task_wdt.h>
 #include "LED/led.h"
 #include "Bouton/bouton.h"
 #include "bouton/boutonPullup.h"
-#include "Buzzer/buzzer.h"
+#include "buzzer/Buzzer.h"
 
 // Temps pour les tâches : Marek
 constexpr uint32_t SUD_NORD_GREEN_SECONDS = 15;
@@ -304,7 +309,7 @@ void vtaskPieton(void*) {
 //Tâche du bouton pour un véhicule d'urgence : Hugo
 void vtaskEmergencyCar(void*){
     while(1){
-        if(1 == ContactUrgence.LECTURE()){
+        if(1 == ContactUrgence.appuye()){
             setEstOuest(SignalState::Red);
             setSudNord(SignalState::Red);
         }
@@ -315,7 +320,7 @@ void vtaskEmergencyCar(void*){
 //Tâche du bouton pour un arret d'urgence : Hugo
 void vtaskEmegencyStop(void*) {
     while (1) {
-        if(1 == EmergencyStop.LECTURE()){
+        if(1 == EmergencyStop.appuye()){
             setEstOuest(SignalState::Blink);
             setSudNord(SignalState::Blink);
             LedPietonEST.eteindre();
