@@ -12,11 +12,11 @@ constexpr uint32_t EST_OUEST_GREEN_SECONDS = 15;
 constexpr uint32_t YELLOW_SECONDS = 3;
 constexpr uint32_t PEDESTRIAN_WALK_MS = 10000;
 
-// Notification bitmask for pedestrian requests : Marek
+// Notification bitmask pour les demandes du piétons : Marek
 constexpr uint32_t PED_SUD_NORD  = (1UL << 0);
 constexpr uint32_t PED_EST_OUEST = (1UL << 1);
 
-//Handeler : Marek
+//Création des Handelers pour les tâches : Marek
 TaskHandle_t trafficCycleTaskHandle = nullptr;
 TaskHandle_t redModeTaskHandle = nullptr;
 
@@ -48,39 +48,48 @@ LED RougeOUEST(47);
 LED JauneOUEST(21);
 LED VertOUEST(20);
 
-//Led pour les fleches : Hugo
+//Initialisation des broches pour les leds de fleches : Hugo
 const int Pin_FlecheEST = 7;   
 const int Pin_FlecheOUEST = 19;
 
+//Création des objets leds pour les flèches : Hugo
 LED FlecheEst(Pin_FlecheEST);
 LED FlecheOuest(Pin_FlecheEST);
 
+//Création de la variable état pour les flèches : Hugo
 bool FlecheEST_State = false;
 bool FlecheOUEST_State = false;
 
-//Bruit sonor pour le personne avec une mauvaise vue : Hugo
+//Initialisation de la broche pour le buzzer 
+//Pour qu'il puisse faire un bruit sonore pour le personne avec une mauvaise vue et pour signaler l'appui du bouton : Hugo
 const int BUZZER_PIN = 17;
 
-//Création de l'objet : Hugo
+//Création de l'objet Buzzer : Hugo
 Buzzer buzzer(BUZZER_PIN);
 
-//Bouton d'urgence : Hugo
-BOUTONPullup GreenMode(12);  //Vert
-BOUTONPullup ContactUrgence(11);  //Blanc
-BOUTONPullup EmergencyStop(10); //Blue
+//Initialisation des broches pour les boutons pour les cas d'urgence : Hugo
+const int Pin_GreenMode = 12; // Le fil Vert
+const int Pin_ContactUrgence = 11; //Le fil Blanc
+const int Pin_EmergencyStop = 10; //Le fil Blue
+
+//Création de l'objet pour les bouton d'urgence : Hugo
+BOUTONPullup GreenMode(Pin_GreenMode);  // Le fil Vert
+BOUTONPullup ContactUrgence(Pin_ContactUrgence);  //Le fil Blanc
+BOUTONPullup EmergencyStop(Pin_EmergencyStop); //Le fil Blue
 
 //Initialisation de bouton en état fermer : Hugo
-bool GreenMode = false;
-bool ContactUrgence = false;
-bool EmergencyStop = false;
+bool GreenMode_State = false;
+bool ContactUrgence_State = false;
+bool EmergencyStop_State = false;
 
 // ===============================
 // Configuration WiFi : Hugo
 // ===============================
+//Initialisation de variable pour se conneccter au Wi-Fi : Hugo
 const char* ssid = "TGE-IOT";
 const char* password = "iOTN3t$$";
 
-// Serveur Web sur le port 80
+// Serveur Web sur le port 80 : Hugo
 WebServer server(80);
 
 // ===============================
@@ -127,8 +136,8 @@ void handleJS() {// Hugo
   file.close();
 }
 
-//Etat des dels
-void vtaskhandleLedState(void*) {// Hugo
+//Tâche pour faire un envoie les données de l'etat des dels au serveur web : Hugo
+void vtaskhandleLedState(void*) {
   //Creation du document JSON
   JsonDocument doc;
 
@@ -153,13 +162,15 @@ void vtaskhandleLedState(void*) {// Hugo
 // ===============================
 
 //Coeur 1
-enum class SignalState { // Marek
+//Initialisation des état pour les leds : Marek
+enum class SignalState {
     Red,
     Yellow,
     Green,
     Blink
 };
 
+//Création des états de couleur pour les leds du feux de circulation : Marek
 void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
     red.eteindre();
     yellow.eteindre();
@@ -183,16 +194,19 @@ void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
     }
 }
 
-void setSudNord(SignalState state) { // Sud et Nord sont connectées : Marek
+//Fonction pour changer les leds active pour le feu Nord et Sud : Marek
+void setSudNord(SignalState state) { // Sud et Nord sont connectées
     setSignal(RougeSUD_NORD, JauneSUD_NORD, VertSUD_NORD, state);
 }
 
-void setEstOuest(SignalState state) { // Marek
+//Fonction pour changer les leds active pour le feu Est et Ouest : Marek
+void setEstOuest(SignalState state) {
     setSignal(RougeEST, JauneEST, VertEST, state);
     setSignal(RougeOUEST, JauneOUEST, VertOUEST, state);
 }
 
-void setPedestriansSudNord(bool active) {// Marek
+//Fonction pour changer les led actif pour les piétons Nord et Sud : Marek
+void setPedestriansSudNord(bool active) {
     if (active) {
         LedPietonSUD.allumer();
         LedPietonNORD.allumer();
@@ -202,7 +216,8 @@ void setPedestriansSudNord(bool active) {// Marek
     }
 }
 
-void setPedestriansEstOuest(bool active) {// Marek
+//Fonction pour changer les led actif pour les piétons Est et Ouest : Marek
+void setPedestriansEstOuest(bool active) {
     if (active) {
         LedPietonEST.allumer();
         LedPietonOUEST.allumer();
@@ -212,7 +227,9 @@ void setPedestriansEstOuest(bool active) {// Marek
     }
 }
 
+//Création de la séquence des led pour la circulation : Marek 
 void vtaskTrafficCycle(void*) {
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     FlecheEST.eteindre();
     FlecheOUEST.eteindre();
     setPedestriansSudNord(false);
@@ -222,10 +239,10 @@ void vtaskTrafficCycle(void*) {
 
     uint32_t notifiedBits = 0;
 
-    esp_task_wdt_add(NULL); // Watchdog
+    esp_task_wdt_add(NULL); // Ajout d'un Watchdog : Hugo
 
     while (true) {
-        // Phase 1: Sud/Nord Green, Est/Ouest Red -> Est/Ouest pedestrians can be active
+        // Phase 1: Sud/Nord Green, Est/Ouest Red -> Est/Ouest piétons peut être actif
         setSudNord(SignalState::Green);
         setEstOuest(SignalState::Red);
         setPedestriansSudNord(false);
@@ -239,13 +256,13 @@ void vtaskTrafficCycle(void*) {
 
         vTaskDelay(pdMS_TO_TICKS(SUD_NORD_GREEN_SECONDS * 1000));
 
-        // Sud/Nord Yellow -> turn off any active pedestrian lights
+        // Sud/Nord Yellow -> Fermer tout les lumières actif pour les piétons
         setPedestriansSudNord(false);
         setPedestriansEstOuest(false);
         setSudNord(SignalState::Yellow);
         vTaskDelay(pdMS_TO_TICKS(YELLOW_SECONDS * 1000));
 
-        // Phase 2: Est/Ouest Green, Sud/Nord Red -> Sud/Nord pedestrians can be active
+        // Phase 2: Est/Ouest Green, Sud/Nord Red -> Sud/Nord piétons peut être actif
         setSudNord(SignalState::Red);
         setEstOuest(SignalState::Green);
         setPedestriansEstOuest(false);
@@ -259,7 +276,7 @@ void vtaskTrafficCycle(void*) {
 
         vTaskDelay(pdMS_TO_TICKS(EST_OUEST_GREEN_SECONDS * 1000));
 
-        // Est/Ouest Yellow -> turn off any active pedestrian lights
+        // Est/Ouest Yellow -> Fermer tout les lumières actif pour les piétons
         setPedestriansSudNord(false);
         setPedestriansEstOuest(false);
         setEstOuest(SignalState::Yellow);
@@ -269,7 +286,8 @@ void vtaskTrafficCycle(void*) {
     }
 }
 
-void vtaskPieton(void*) {// Marek
+// Tâche pour le passage des piétons : Marek
+void vtaskPieton(void*) {
     while (true) {
         if (trafficCycleTaskHandle != nullptr) {
             if (PietonSUD.LECTURE() == 1 || PietonNORD.LECTURE() == 1) {
@@ -283,7 +301,8 @@ void vtaskPieton(void*) {// Marek
     }
 }
 
-void vtaskEmergencyCar(void*){// Hugo
+//Tâche du bouton pour un véhicule d'urgence : Hugo
+void vtaskEmergencyCar(void*){
     while(1){
         if(1 == ContactUrgence.LECTURE()){
             setEstOuest(SignalState::Red);
@@ -293,7 +312,8 @@ void vtaskEmergencyCar(void*){// Hugo
     }
 }
 
-void vtaskEmegencyStop(void*) {// Hugo
+//Tâche du bouton pour un arret d'urgence : Hugo
+void vtaskEmegencyStop(void*) {
     while (1) {
         if(1 == EmergencyStop.LECTURE()){
             setEstOuest(SignalState::Blink);
@@ -309,7 +329,8 @@ void vtaskEmegencyStop(void*) {// Hugo
     }
 }
 
-void vtaskAllGreen(void*){// Hugo
+//Tâche du bouton de simulation si toute led dans intersection sont vertes : Hugo
+void vtaskAllGreen(void*){
     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     if(1 == GreenMode.appuye() && redModeTaskHandle != nullptr){
         setEstOuest(SignalState::Green);
@@ -320,7 +341,8 @@ void vtaskAllGreen(void*){// Hugo
     vTaskDelay(pdMS_TO_TICKS(500));
 }
 
-void vtaskRedmode(void*){ // Hugo
+//Tâche pour le clignotement des leds rouge : Hugo
+void vtaskRedmode(void*){
     // Attendre une notification et compteur remis à 0
     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     for(int i = 0; i < 3; i++){
@@ -391,7 +413,7 @@ void setup() {
     //Initialisation du Watchdog : Hugo
     esp_task_wdt_init(20, true); // Temps maximal autorisé sans information pour redémarrer le système /En ce moment il est a 20 seconde
 
-    // Création des tâches : Hugo
+    // Création des tâches a un coeur spécifique : Hugo
     xTaskCreatePinnedToCore(vtaskhandleLedState, "LedState", 2048, nullptr, 1, nullptr,0);
     xTaskCreatePinnedToCore(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, &trafficCycleTaskHandle,1);
     xTaskCreatePinnedToCore(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr,1);
