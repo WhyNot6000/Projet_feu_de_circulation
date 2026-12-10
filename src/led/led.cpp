@@ -11,3 +11,7 @@ void LED::allumer() {
 void LED::eteindre() {
   digitalWrite(_pin, LOW);
 }
+
+void LED::getState() {
+  digitalRead(_pin);
+}
