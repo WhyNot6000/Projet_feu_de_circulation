@@ -307,6 +307,9 @@ void vtaskEmegencyStop(void*) {// Hugo
 void vtaskAllGreen(void*){// Hugo
     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     if(1 == GreenMode.appuye() && redModeTaskHandle != nullptr){
+        setEstOuest(SignalState::Green);
+        setSudNord(SignalState::Green);
+        vTaskDelay(pdMS_TO_TICKS(1000));
         xTaskNotifyGive(redModeTaskHandle);
     }
     vTaskDelay(pdMS_TO_TICKS(500));
