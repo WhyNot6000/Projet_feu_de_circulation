@@ -6,21 +6,24 @@
 #include "bouton/boutonPullup.h"
 #include "Buzzer/buzzer.h"
 
+// Temps pour les tâches : Marek
 constexpr uint32_t SUD_NORD_GREEN_SECONDS = 15;
 constexpr uint32_t EST_OUEST_GREEN_SECONDS = 15;
 constexpr uint32_t YELLOW_SECONDS = 3;
 constexpr uint32_t PEDESTRIAN_WALK_MS = 10000;
 
-// Notification bitmask for pedestrian requests
+// Notification bitmask for pedestrian requests : Marek
 constexpr uint32_t PED_SUD_NORD  = (1UL << 0);
 constexpr uint32_t PED_EST_OUEST = (1UL << 1);
 
+//Handeler : Marek
 TaskHandle_t trafficCycleTaskHandle = nullptr;
 TaskHandle_t redModeTaskHandle = nullptr;
 
-// Forward declaration before use in vtaskAllGreen
+// Forward declaration before use in vtaskAllGreen : Marek
 void vtaskRedmode(void*);
 
+//Initialisation des boutons et des dels : Marek
 LED RougeEST(4);
 LED JauneEST(5);
 LED VertEST(6);
@@ -150,7 +153,7 @@ void vtaskhandleLedState(void*) {// Hugo
 // ===============================
 
 //Coeur 1
-enum class SignalState {
+enum class SignalState { // Marek
     Red,
     Yellow,
     Green,
@@ -180,16 +183,16 @@ void setSignal(LED& red, LED& yellow, LED& green, SignalState state) {
     }
 }
 
-void setSudNord(SignalState state) {
+void setSudNord(SignalState state) { // Sud et Nord sont connectées : Marek
     setSignal(RougeSUD_NORD, JauneSUD_NORD, VertSUD_NORD, state);
 }
 
-void setEstOuest(SignalState state) {
+void setEstOuest(SignalState state) { // Marek
     setSignal(RougeEST, JauneEST, VertEST, state);
     setSignal(RougeOUEST, JauneOUEST, VertOUEST, state);
 }
 
-void setPedestriansSudNord(bool active) {
+void setPedestriansSudNord(bool active) {// Marek
     if (active) {
         LedPietonSUD.allumer();
         LedPietonNORD.allumer();
@@ -199,7 +202,7 @@ void setPedestriansSudNord(bool active) {
     }
 }
 
-void setPedestriansEstOuest(bool active) {
+void setPedestriansEstOuest(bool active) {// Marek
     if (active) {
         LedPietonEST.allumer();
         LedPietonOUEST.allumer();
@@ -218,6 +221,8 @@ void vtaskTrafficCycle(void*) {
     setEstOuest(SignalState::Red);
 
     uint32_t notifiedBits = 0;
+
+    esp_task_wdt_add(NULL); // Watchdog
 
     while (true) {
         // Phase 1: Sud/Nord Green, Est/Ouest Red -> Est/Ouest pedestrians can be active
@@ -264,7 +269,7 @@ void vtaskTrafficCycle(void*) {
     }
 }
 
-void vtaskPieton(void*) {
+void vtaskPieton(void*) {// Marek
     while (true) {
         if (trafficCycleTaskHandle != nullptr) {
             if (PietonSUD.LECTURE() == 1 || PietonNORD.LECTURE() == 1) {
@@ -383,14 +388,19 @@ void setup() {
     Serial.println("Serveur Web démarré.");
     Serial.println("================================");
 
-    xTaskCreate(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, &trafficCycleTaskHandle);
-    xTaskCreate(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr);
+    //Initialisation du Watchdog : Hugo
+    esp_task_wdt_init(20, true); // Temps maximal autorisé sans information pour redémarrer le système /En ce moment il est a 20 seconde
+
+    // Création des tâches : Hugo
+    xTaskCreatePinnedToCore(vtaskhandleLedState, "LedState", 2048, nullptr, 1, nullptr,0);
+    xTaskCreatePinnedToCore(vtaskTrafficCycle, "TrafficCycle", 2048, nullptr, 1, &trafficCycleTaskHandle,1);
+    xTaskCreatePinnedToCore(vtaskPieton, "Pieton", 2048, nullptr, 1, nullptr,1);
     xTaskCreatePinnedToCore(vtaskEmergencyCar, "EmergencyCar", 2048, nullptr, 2, nullptr,1);
     xTaskCreatePinnedToCore(vtaskEmegencyStop, "StopUrgence", 2048, nullptr, 2, nullptr,1);
-    xTaskCreatePinnedToCore(vtaskAllGreen, "ToutVert", 2048, nullptr, 2, nullptr,1);
-    xTaskCreatePinnedToCore(vtaskRedmode, "ModeRouge", 2048, nullptr, 2, &redModeTaskHandle,1);
+    xTaskCreatePinnedToCore(vtaskRedmode, "Reset", 2048, nullptr, 2, nullptr,1);
+    xTaskCreatePinnedToCore(vtaskAllGreen, "ToutVert", 2048, nullptr, 2, &redModeTaskHandle,1);
 }
 
 void loop() {
-    
+    server.handleClient();
 }
